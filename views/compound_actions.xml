@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="action_compound_building" model="ir.actions.act_window">
+        <field name="name">Buildings</field>
+        <field name="res_model">compound.building</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_compound_floor" model="ir.actions.act_window">
+        <field name="name">Floors</field>
+        <field name="res_model">compound.floor</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_compound_unit" model="ir.actions.act_window">
+        <field name="name">Units</field>
+        <field name="res_model">compound.unit</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+</odoo>
+

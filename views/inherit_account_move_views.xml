@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Account Move Form View Inherit -->
+    <record id="view_account_move_form_inherit" model="ir.ui.view">
+        <field name="name">account.move.form.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="before">
+                <field name="unit_id"
+                       options="{'no_create': True, 'no_create_edit': True}"
+                />
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="المستحقات المتأخرة"
+                      name="overdue_collections"
+                      invisible="not unit_id">
+                    <group>
+                        <group>
+                            <field name="overdue_months_count" readonly="1"/>
+                            <field name="total_overdue" readonly="1" widget="monetary"/>
+                        </group>
+                    </group>
+                    <field name="collection_ids">
+                        <tree editable="bottom" decoration-danger="not to_pay" decoration-success="to_pay">
+                            <field name="year"/>
+                            <field name="month"/>
+                            <field name="amount_to_pay"/>
+                            <field name="to_pay" widget="boolean_toggle"/>
+                        </tree>
+                    </field>
+
+                    <group>
+                        <group>
+                            <button name="action_create_invoice_lines_from_overdue"
+                                    string="إضافة المتأخرات إلى الفاتورة"
+                                    type="object"
+                                    class="btn-primary"
+                            />
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_tree_inherit" model="ir.ui.view">
+        <field name="name">account.move.tree.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_invoice_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="unit_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_account_move_search_inherit" model="ir.ui.view">
+        <field name="name">account.move.search.inherit</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_account_invoice_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="unit_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='groupy_by_partner']" position="after">
+                <filter string="الوحدة" name="group_unit" context="{'group_by': 'unit_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
+
+

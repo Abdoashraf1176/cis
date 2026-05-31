@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Unit Collection Tree View -->
+    <record id="view_unit_collection_tree" model="ir.ui.view">
+        <field name="name">unit.collection.tree</field>
+        <field name="model">unit.collection</field>
+        <field name="arch" type="xml">
+            <tree string="التحصيلات" decoration-danger="not is_paid" decoration-success="is_paid">
+                <field name="unit_id"/>
+                <field name="partner_id"/>
+                <field name="year"/>
+                <field name="month"/>
+                <field name="amount_paid" sum="المجموع"/>
+                <field name="is_paid" widget="boolean_toggle"/>
+                <field name="payment_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Unit Collection Form View -->
+    <record id="view_unit_collection_form" model="ir.ui.view">
+        <field name="name">unit.collection.form</field>
+        <field name="model">unit.collection</field>
+        <field name="arch" type="xml">
+            <form string="التحصيل">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="unit_id"/>
+                            <field name="partner_id"/>
+                            <field name="year"/>
+                            <field name="month"/>
+                        </group>
+                        <group>
+                            <field name="amount_paid"/>
+                            <field name="is_paid" widget="boolean_toggle"/>
+                            <field name="payment_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes" placeholder="ملاحظات..."/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Unit Collection Search View -->
+    <record id="view_unit_collection_search" model="ir.ui.view">
+        <field name="name">unit.collection.search</field>
+        <field name="model">unit.collection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="unit_id"/>
+                <field name="partner_id"/>
+                <field name="year"/>
+                <filter string="مدفوع" name="paid" domain="[('is_paid', '=', True)]"/>
+                <filter string="غير مدفوع" name="unpaid" domain="[('is_paid', '=', False)]"/>
+                <separator/>
+                <filter string="2025" name="year_2025" domain="[('year', '=', 2025)]"/>
+                <filter string="2024" name="year_2024" domain="[('year', '=', 2024)]"/>
+                <filter string="2023" name="year_2023" domain="[('year', '=', 2023)]"/>
+                <group expand="0" string="تجميع حسب">
+                    <filter string="الوحدة" name="group_unit" context="{'group_by': 'unit_id'}"/>
+                    <filter string="السنة" name="group_year" context="{'group_by': 'year'}"/>
+                    <filter string="الشهر" name="group_month" context="{'group_by': 'month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Unit Collection Action -->
+    <record id="action_unit_collection" model="ir.actions.act_window">
+        <field name="name">التحصيلات</field>
+        <field name="res_model">unit.collection</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_year_2025': 1}</field>
+    </record>
+
+    <!-- Compound Unit Form View (Updated) -->
+    <record id="view_compound_unit_form" model="ir.ui.view">
+        <field name="name">compound.unit.form</field>
+        <field name="model">compound.unit</field>
+        <field name="arch" type="xml">
+            <form string="الشقة">
+                <header>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(action_unit_collection)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-money"
+                                context="{'search_default_unit_id': active_id}">
+                            <field name="total_collections" widget="monetary"/>
+                            <span>إجمالي التحصيلات</span>
+                        </button>
+                        <button name="%(action_unit_collection)d"
+                                type="action"
+                                class="oe_stat_button"
+                                icon="fa-exclamation-triangle"
+                                context="{'search_default_unit_id': active_id, 'search_default_unpaid': 1}">
+                            <field name="unpaid_months_count" widget="integer"/>
+                            <span>أشهر غير مدفوعة</span>
+                        </button>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="floor_id"/>
+                            <field name="building_id"/>
+                        </group>
+                        <group>
+                            <field name="area"/>
+                            <field name="partner_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="التحصيلات">
+                            <field name="collection_ids">
+                                <tree editable="bottom" decoration-danger="not is_paid" decoration-success="is_paid">
+                                    <field name="year"/>
+                                    <field name="month"/>
+                                    <field name="amount_paid"/>
+                                    <field name="is_paid" widget="boolean_toggle"/>
+                                    <field name="payment_date"/>
+                                    <field name="notes"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="شفرات الاسانسير">
+                            <group string="شفرات الاسانسير">
+                                <field name="elevator_table" nolabel="1">
+                                    <tree editable="bottom">
+                                        <field name="code"/>
+                                        <field name="active"/>
+                                    </tree>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Compound Unit Tree View (Updated) -->
+    <record id="view_compound_unit_tree" model="ir.ui.view">
+        <field name="name">compound.unit.tree</field>
+        <field name="model">compound.unit</field>
+        <field name="arch" type="xml">
+            <tree string="الوحدات">
+                <field name="name"/>
+                <field name="floor_id"/>
+                <field name="building_id"/>
+                <field name="partner_id"/>
+                <field name="area"/>
+                <field name="status"/>
+                <field name="total_collections"/>
+                <field name="unpaid_months_count"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+
+
+</odoo>

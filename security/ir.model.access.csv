@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_compound_building_user,compound.building user,model_compound_building,,1,1,1,1
+access_compound_floor_user,compound.floor user,model_compound_floor,,1,1,1,1
+access_compound_unit_user,compound.unit user,model_compound_unit,,1,1,1,1
+access_unit_collection_importer,unit.collection.importer,model_unit_collection_importer,,1,1,1,1
+access_unit_collection,unit.collection,model_unit_collection,,1,1,1,1
+access_unit_collection,unit.collection,model_unit_collection,,1,1,1,1
+access_elevator_code,elevator_code,model_elevator_code,,1,1,1,1
+
+
+

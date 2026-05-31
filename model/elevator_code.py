@@ -1,0 +1,14 @@
+from odoo import models, fields, api
+
+
+class ElevatorCode(models.Model):
+    _name = 'elevator.code'
+    _description = 'Elevator Code'
+    _rec_name = 'code'
+
+    code = fields.Char(string="Elevator Code", required=True)
+    unit_id = fields.Many2one('compound.unit', string="الوحدة")
+    floor_id = fields.Many2one('compound.floor', string="الدور")
+    building_id = fields.Many2one('compound.building', string="العمارة")
+    partner_id = fields.Many2one('res.partner', string="العمارة")
+    active = fields.Boolean(string='active')
