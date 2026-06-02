@@ -15,6 +15,7 @@ class AccountMove(models.Model):
         'res.partner',
         string='Partner',
         related='unit_id.partner_id',
+        store=True,  # ← THIS is the critical fix
         readonly=False,
         tracking=True,
         inverse='_inverse_partner_id',
