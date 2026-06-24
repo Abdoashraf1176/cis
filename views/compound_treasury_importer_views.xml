@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_compound_treasury_importer_form" model="ir.ui.view">
+        <field name="name">compound.treasury.importer.form</field>
+        <field name="model">compound.treasury.importer</field>
+        <field name="arch" type="xml">
+            <form string="استيراد فواتير الخزنة من Excel">
+                <group>
+                    <group string="الملف">
+                        <field name="file_name" invisible="1"/>
+                        <field name="file_data" filename="file_name" widget="binary" required="1"/>
+                    </group>
+                    <group string="تنسيق Excel المطلوب">
+                        <div class="alert alert-info mt-2" style="font-size:12px;">
+                            <b>الصف الأول يجب أن يحتوي على العناوين:</b><br/>
+                            <code>الاسم | الخزنة | المبلغ | الوحدة | العمارة | التاريخ | البيان | طريقة الدفع | رقم التحويل</code>
+                            <br/><br/>
+                            <b>قيم الخزنة:</b> صيانة / متأخرات / مقدم / أخرى<br/>
+                            <b>قيم طريقة الدفع:</b> كاش / بنك<br/>
+                            <b>ملاحظة:</b> الفواتير تُنشأ كـ <b>مسودة</b> — راجعها وأكد يدوياً
+                        </div>
+                    </group>
+                </group>
+                <group invisible="not import_log">
+                    <field name="import_log" nolabel="1" readonly="1"
+                           style="white-space:pre-wrap; font-family:monospace; font-size:12px;"/>
+                </group>
+                <footer>
+                    <button name="action_import" string="استيراد" type="object" class="btn-primary"/>
+                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_compound_treasury_importer" model="ir.actions.act_window">
+        <field name="name">استيراد فواتير الخزنة</field>
+        <field name="res_model">compound.treasury.importer</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

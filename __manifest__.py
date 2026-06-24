@@ -11,10 +11,16 @@
         'views/inherit_res_partner.xml',
         'views/compound_unit_views.xml',
         'views/unit_collection_importer_views.xml',
+        'views/elevator_card_importer_views.xml',
         'views/inherit_account_move_views.xml',
         'views/compound_actions.xml',
+        'views/elevator_code_views.xml',
+        'views/compound_treasury_views.xml',
+        'views/compound_treasury_importer_views.xml',
+        'views/compound_receipt_report.xml',
         'views/menus.xml',
-
+        'data/compound_treasury_data.xml',
+        'data/ir_cron.xml',
     ],
     # "assets": {
     #     "web.assets_backend": [

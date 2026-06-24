@@ -5,14 +5,19 @@
         <field name="name">unit.collection.tree</field>
         <field name="model">unit.collection</field>
         <field name="arch" type="xml">
-            <tree string="التحصيلات" decoration-danger="not is_paid" decoration-success="is_paid">
-                <field name="unit_id"/>
-                <field name="partner_id"/>
-                <field name="year"/>
-                <field name="month"/>
-                <field name="amount_paid" sum="المجموع"/>
-                <field name="is_paid" widget="boolean_toggle"/>
-                <field name="payment_date"/>
+            <tree string="التحصيلات"
+                  decoration-danger="not is_paid"
+                  decoration-success="is_paid"
+                  default_order="year desc, month">
+                <field name="unit_id"      string="الشقة"/>
+                <field name="partner_id"   string="الساكن"/>
+                <field name="year"         string="السنة"/>
+                <field name="month"        string="الشهر"/>
+                <field name="amount_to_pay" string="المبلغ المطلوب"  sum="إجمالي المطلوب"/>
+                <field name="amount_paid"   string="المبلغ المدفوع"  sum="إجمالي المدفوع"/>
+                <field name="is_paid"       string="مدفوع؟"          widget="boolean_toggle"/>
+                <field name="payment_date"  string="تاريخ الدفع"     optional="show"/>
+                <field name="notes"         string="ملاحظات"          optional="hide"/>
             </tree>
         </field>
     </record>
@@ -69,12 +74,21 @@
         </field>
     </record>
 
-    <!-- Unit Collection Action -->
+    <!-- Unit Collection Action — all collections -->
     <record id="action_unit_collection" model="ir.actions.act_window">
         <field name="name">التحصيلات</field>
         <field name="res_model">unit.collection</field>
-        <field name="view_mode">tree,form</field>
+        <field name="view_mode">list,form</field>
         <field name="context">{'search_default_year_2025': 1}</field>
+    </record>
+
+    <!-- Unit Collection Action — unpaid only -->
+    <record id="action_unit_collection_unpaid" model="ir.actions.act_window">
+        <field name="name">المستحقات الغير مدفوعة</field>
+        <field name="res_model">unit.collection</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_paid', '=', False)]</field>
+        <field name="context">{'search_default_unpaid': 1}</field>
     </record>
 
     <!-- Compound Unit Form View (Updated) -->
@@ -118,26 +132,30 @@
                     </group>
                     <notebook>
                         <page string="التحصيلات">
-                            <field name="collection_ids">
-                                <tree editable="bottom" decoration-danger="not is_paid" decoration-success="is_paid">
-                                    <field name="year"/>
-                                    <field name="month"/>
-                                    <field name="amount_paid"/>
-                                    <field name="is_paid" widget="boolean_toggle"/>
-                                    <field name="payment_date"/>
-                                    <field name="notes"/>
+                            <field name="collection_ids" readonly="1">
+                                <tree
+                                    decoration-danger="not is_paid"
+                                    decoration-success="is_paid"
+                                    default_order="year desc, month">
+                                    <field name="year"         string="السنة"/>
+                                    <field name="month"        string="الشهر"/>
+                                    <field name="amount_to_pay" string="المطلوب"   sum="إجمالي المطلوب"/>
+                                    <field name="amount_paid"   string="المدفوع"   sum="إجمالي المدفوع"/>
+                                    <field name="is_paid"       string="مدفوع؟"   widget="boolean_toggle" readonly="1"/>
+                                    <field name="payment_date"  string="تاريخ الدفع"/>
+                                    <field name="notes"         string="ملاحظات"  optional="hide"/>
                                 </tree>
                             </field>
                         </page>
                         <page string="شفرات الاسانسير">
-                            <group string="شفرات الاسانسير">
-                                <field name="elevator_table" nolabel="1">
-                                    <tree editable="bottom">
-                                        <field name="code"/>
-                                        <field name="active"/>
-                                    </tree>
-                                </field>
-                            </group>
+                            <field name="elevator_table" nolabel="1">
+                                <tree string="كارتات الاسانسير" editable="bottom"
+                                      decoration-muted="not active">
+                                    <field name="code"        string="رقم الكارتة"/>
+                                    <field name="partner_id"  string="المالك"      readonly="1" optional="show"/>
+                                    <field name="active"      string="نشط"         widget="boolean_toggle"/>
+                                </tree>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>

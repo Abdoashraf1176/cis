@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="treasury_maintenance" model="compound.treasury">
+        <field name="name">صيانة</field>
+        <field name="sequence">1</field>
+        <field name="color">10</field>
+    </record>
+    <record id="treasury_arrears" model="compound.treasury">
+        <field name="name">متأخرات</field>
+        <field name="sequence">2</field>
+        <field name="color">1</field>
+    </record>
+    <record id="treasury_advance" model="compound.treasury">
+        <field name="name">مقدم</field>
+        <field name="sequence">3</field>
+        <field name="color">4</field>
+    </record>
+    <record id="treasury_other" model="compound.treasury">
+        <field name="name">أخرى</field>
+        <field name="sequence">4</field>
+        <field name="color">6</field>
+    </record>
+</odoo>

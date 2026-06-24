@@ -6,6 +6,10 @@ access_unit_collection_importer,unit.collection.importer,model_unit_collection_i
 access_unit_collection,unit.collection,model_unit_collection,,1,1,1,1
 access_unit_collection,unit.collection,model_unit_collection,,1,1,1,1
 access_elevator_code,elevator_code,model_elevator_code,,1,1,1,1
+access_elevator_card_importer,elevator.card.importer,model_elevator_card_importer,,1,1,1,1
+access_compound_treasury,compound.treasury,model_compound_treasury,,1,1,1,1
+access_compound_treasury_dashboard,compound.treasury.dashboard,model_compound_treasury_dashboard,,1,1,1,1
+access_compound_treasury_importer,compound.treasury.importer,model_compound_treasury_importer,,1,1,1,1
 
 
 

@@ -44,6 +44,11 @@ class ResPartner(models.Model):
     )
     elevator_table = fields.One2many('elevator.code', 'partner_id', string='شفرات الاسانسير')
 
+    elevator_count = fields.Integer(
+        string='عدد الكارتات',
+        compute='_compute_elevator_count',
+    )
+
     @api.depends('unit_ids')
     def _compute_total_units(self):
         for rec in self:
@@ -53,3 +58,41 @@ class ResPartner(models.Model):
     def _compute_total_collections(self):
         for rec in self:
             rec.total_collections = sum(rec.unit_ids.mapped('total_collections'))
+
+    @api.depends('elevator_table')
+    def _compute_elevator_count(self):
+        for rec in self:
+            rec.elevator_count = len(rec.elevator_table)
+
+    def action_view_units(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'وحدات {self.name}',
+            'res_model': 'compound.unit',
+            'view_mode': 'list,form',
+            'domain': [('partner_id', '=', self.id)],
+            'context': {'default_partner_id': self.id},
+        }
+
+    def action_view_collections(self):
+        self.ensure_one()
+        unit_ids = self.unit_ids.ids
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'تحصيلات {self.name}',
+            'res_model': 'unit.collection',
+            'view_mode': 'list',
+            'domain': [('unit_id', 'in', unit_ids)],
+        }
+
+    def action_view_elevator_cards(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': f'كارتات {self.name}',
+            'res_model': 'elevator.code',
+            'view_mode': 'list',
+            'domain': [('partner_id', '=', self.id)],
+            'context': {'default_partner_id': self.id},
+        }

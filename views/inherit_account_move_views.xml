@@ -6,10 +6,30 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='partner_id']" position="before">
-                <field name="unit_id"
-                       options="{'no_create': True, 'no_create_edit': True}"
-                />
+            <!-- unit + treasury go into the left header group (under Customer) -->
+            <xpath expr="//group[@id='header_left_group']" position="inside">
+                <field name="unit_id" string="الوحدة"
+                       options="{'no_create': True, 'no_create_edit': True}"/>
+                <field name="treasury_id" string="الخزنة"
+                       options="{'no_create': True, 'no_create_edit': True}"/>
+            </xpath>
+
+            <!-- payment method + transfer number go into the right header group (under dates) -->
+            <xpath expr="//group[@id='header_right_group']" position="inside">
+                <field name="payment_method" string="طريقة الدفع"/>
+                <field name="transfer_number" string="رقم التحويل"
+                       invisible="payment_method != 'bank'"/>
+            </xpath>
+
+            <!-- treasury notes — يظهر فقط لو الخزنة = أخرى -->
+            <xpath expr="//notebook" position="before">
+                <field name="treasury_name" invisible="1"/>
+                <group invisible="treasury_name != 'أخرى'">
+                    <field name="treasury_notes"
+                           string="ملاحظات (أخرى)"
+                           placeholder="اذكر سبب أو وصف الدفع..."
+                           nolabel="0"/>
+                </group>
             </xpath>
 
             <xpath expr="//notebook" position="inside">
@@ -52,6 +72,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="unit_id" optional="show"/>
+                <field name="treasury_id" optional="show"/>
             </xpath>
         </field>
     </record>
@@ -63,9 +84,12 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
                 <field name="unit_id"/>
+                <field name="treasury_id"/>
+                <field name="payment_method"/>
             </xpath>
             <xpath expr="//filter[@name='groupy_by_partner']" position="after">
                 <filter string="الوحدة" name="group_unit" context="{'group_by': 'unit_id'}"/>
+                <filter string="الخزنة" name="group_treasury" context="{'group_by': 'treasury_id'}"/>
             </xpath>
         </field>
     </record>

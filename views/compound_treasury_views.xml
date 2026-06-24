@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════
+         TREASURY DASHBOARD
+    ════════════════════════════════════════════════════ -->
+    <record id="view_compound_treasury_dashboard_form" model="ir.ui.view">
+        <field name="name">compound.treasury.dashboard.form</field>
+        <field name="model">compound.treasury.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="لوحة الخزن" duplicate="false">
+                <field name="currency_id" invisible="1"/>
+                <field name="period" invisible="1"/>
+
+                <!-- Action buttons -->
+                <div class="d-flex justify-content-end gap-2 px-2 mb-2">
+                    <button name="action_export_excel"
+                            type="object"
+                            string="تحميل Excel"
+                            class="btn btn-success btn-sm"
+                            icon="fa-download"/>
+                    <button name="action_open_importer"
+                            type="object"
+                            string="استيراد من Excel"
+                            class="btn btn-outline-primary btn-sm"
+                            icon="fa-upload"/>
+                </div>
+
+                <!-- Period switcher buttons -->
+                <div class="d-flex justify-content-center gap-2 my-3">
+                    <button name="action_set_week" type="object"
+                            class="btn btn-primary px-3" invisible="period != 'week'">الأسبوع</button>
+                    <button name="action_set_week" type="object"
+                            class="btn btn-outline-secondary px-3" invisible="period == 'week'">الأسبوع</button>
+
+                    <button name="action_set_month" type="object"
+                            class="btn btn-primary px-3" invisible="period != 'month'">الشهر</button>
+                    <button name="action_set_month" type="object"
+                            class="btn btn-outline-secondary px-3" invisible="period == 'month'">الشهر</button>
+
+                    <button name="action_set_year" type="object"
+                            class="btn btn-primary px-3" invisible="period != 'year'">السنة</button>
+                    <button name="action_set_year" type="object"
+                            class="btn btn-outline-secondary px-3" invisible="period == 'year'">السنة</button>
+
+                    <button name="action_set_all" type="object"
+                            class="btn btn-primary px-3" invisible="period != 'all'">الكل</button>
+                    <button name="action_set_all" type="object"
+                            class="btn btn-outline-secondary px-3" invisible="period == 'all'">الكل</button>
+                </div>
+
+                <!-- Date range label -->
+                <div class="text-center text-muted mb-4">
+                    <field name="date_label" readonly="1" nolabel="1"/>
+                </div>
+
+                <!-- 4 treasury cards -->
+                <div class="row g-3 px-2">
+
+                    <!-- صيانة -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow-sm" style="border-top: 4px solid #28a745;">
+                            <div class="card-body text-center d-flex flex-column">
+                                <h5 class="card-title fw-bold" style="color:#28a745;">صيانة</h5>
+                                <h3 class="my-2 fw-bold" style="color:#28a745;">
+                                    <field name="maintenance_total" readonly="1" nolabel="1"/>
+                                </h3>
+                                <p class="text-muted mb-3">
+                                    <field name="maintenance_count" readonly="1" nolabel="1"/> فاتورة
+                                </p>
+                                <div class="mt-auto">
+                                    <button name="action_view_maintenance" type="object"
+                                            class="btn btn-success btn-sm w-100">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- متأخرات -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow-sm" style="border-top: 4px solid #dc3545;">
+                            <div class="card-body text-center d-flex flex-column">
+                                <h5 class="card-title fw-bold" style="color:#dc3545;">متأخرات</h5>
+                                <h3 class="my-2 fw-bold" style="color:#dc3545;">
+                                    <field name="arrears_total" readonly="1" nolabel="1"/>
+                                </h3>
+                                <p class="text-muted mb-3">
+                                    <field name="arrears_count" readonly="1" nolabel="1"/> فاتورة
+                                </p>
+                                <div class="mt-auto">
+                                    <button name="action_view_arrears" type="object"
+                                            class="btn btn-danger btn-sm w-100">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- مقدم -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow-sm" style="border-top: 4px solid #0d6efd;">
+                            <div class="card-body text-center d-flex flex-column">
+                                <h5 class="card-title fw-bold" style="color:#0d6efd;">مقدم</h5>
+                                <h3 class="my-2 fw-bold" style="color:#0d6efd;">
+                                    <field name="advance_total" readonly="1" nolabel="1"/>
+                                </h3>
+                                <p class="text-muted mb-3">
+                                    <field name="advance_count" readonly="1" nolabel="1"/> فاتورة
+                                </p>
+                                <div class="mt-auto">
+                                    <button name="action_view_advance" type="object"
+                                            class="btn btn-primary btn-sm w-100">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أخرى -->
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card h-100 shadow-sm" style="border-top: 4px solid #fd7e14;">
+                            <div class="card-body text-center d-flex flex-column">
+                                <h5 class="card-title fw-bold" style="color:#fd7e14;">أخرى</h5>
+                                <h3 class="my-2 fw-bold" style="color:#fd7e14;">
+                                    <field name="other_total" readonly="1" nolabel="1"/>
+                                </h3>
+                                <p class="text-muted mb-3">
+                                    <field name="other_count" readonly="1" nolabel="1"/> فاتورة
+                                </p>
+                                <div class="mt-auto">
+                                    <button name="action_view_other" type="object"
+                                            class="btn btn-warning btn-sm w-100">عرض التفاصيل</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Grand Total -->
+                <div class="row mt-4 px-2 pb-3">
+                    <div class="col-12">
+                        <div class="card text-white" style="background:#343a40;">
+                            <div class="card-body text-center py-3">
+                                <h5 class="mb-1 fw-normal">الإجمالي الكلي</h5>
+                                <h2 class="mb-0 fw-bold">
+                                    <field name="grand_total" readonly="1" nolabel="1"/>
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </field>
+    </record>
+
+    <!-- Dashboard action (opens blank form → creates new TransientModel record) -->
+    <record id="action_compound_treasury_dashboard" model="ir.actions.act_window">
+        <field name="name">لوحة الخزن</field>
+        <field name="res_model">compound.treasury.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">main</field>
+    </record>
+
+</odoo>

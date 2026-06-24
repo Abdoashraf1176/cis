@@ -11,6 +11,19 @@ class AccountMove(models.Model):
         tracking=True,
         help='اختر الوحدة لجلب المالك والمستحقات تلقائياً'
     )
+    treasury_id = fields.Many2one(
+        'compound.treasury',
+        string='الخزنة',
+        tracking=True,
+        index=True,
+    )
+    payment_method = fields.Selection([
+        ('cash', 'كاش'),
+        ('bank', 'بنك / تحويل'),
+    ], string='طريقة الدفع', tracking=True)
+    transfer_number = fields.Char(string='رقم التحويل / الشيك')
+    treasury_notes = fields.Text(string='ملاحظات الخزنة')
+    treasury_name = fields.Char(related='treasury_id.name', store=False)
     partner_id = fields.Many2one(
         'res.partner',
         string='Partner',

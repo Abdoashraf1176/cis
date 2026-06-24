@@ -45,9 +45,8 @@ class CompoundUnit(models.Model):
     late_collection_ids = fields.One2many(
         'unit.collection',
         'unit_id',
-        string='التحصيلات',
-        domain=[('is_paid', '=', False)]
-
+        string='المستحقات المتأخرة',
+        domain=[('is_overdue', '=', True)]
     )
 
     # حقول إحصائية
@@ -83,12 +82,65 @@ class CompoundUnit(models.Model):
                 record.collection_ids.filtered(lambda c: c.is_paid).mapped('amount_paid')
             )
 
-    @api.depends('collection_ids.is_paid')
+    @api.depends('collection_ids.is_paid', 'collection_ids.year', 'collection_ids.month')
     def _compute_unpaid_months(self):
+        from datetime import date
+        today = date.today()
         for record in self:
             record.unpaid_months_count = len(
-                record.collection_ids.filtered(lambda c: not c.is_paid)
+                record.collection_ids.filtered(
+                    lambda c: not c.is_paid and (
+                        c.year < today.year or
+                        (c.year == today.year and int(c.month or 0) <= today.month)
+                    )
+                )
             )
+
+    @api.model
+    def _cron_create_monthly_collections(self):
+        """
+        ينفَّذ كل يوم — يعمل فعلياً يوم 1 من كل شهر فقط.
+        ينشئ سجل تحصيل للشهر الحالي لكل وحدة لم تدفع بعد.
+        """
+        import logging
+        _log = logging.getLogger(__name__)
+
+        today = fields.Date.today()
+        if today.day != 1:
+            return
+
+        year = today.year
+        month = str(today.month)
+
+        units = self.search([])
+        created = 0
+        skipped = 0
+
+        for unit in units:
+            # تخطي الوحدات اللي عندها سجل للشهر ده (مدفوع أو لا) - unique constraint
+            exists = self.env['unit.collection'].search([
+                ('unit_id', '=', unit.id),
+                ('year', '=', year),
+                ('month', '=', month),
+            ], limit=1)
+
+            if exists:
+                skipped += 1
+                continue
+
+            self.env['unit.collection'].create({
+                'unit_id': unit.id,
+                'year': year,
+                'month': month,
+                'amount_paid': 0.0,
+                'is_paid': False,
+            })
+            created += 1
+
+        _log.info(
+            'CIS Monthly Cron: %d collection records created, %d skipped — %s/%d',
+            created, skipped, month, year
+        )
 
 
 class UnitCollection(models.Model):
@@ -133,7 +185,13 @@ class UnitCollection(models.Model):
     amount_paid = fields.Float(string='المبلغ المدفوع')
 
     is_paid = fields.Boolean(
-        string='مدفوع؟',
+        string='مدفوع؟', readonly=True
+    )
+
+    is_overdue = fields.Boolean(
+        string='متأخر',
+        compute='_compute_is_overdue',
+        search='_search_is_overdue',
     )
     to_pay = fields.Boolean(
         string='ادفع',
@@ -147,6 +205,46 @@ class UnitCollection(models.Model):
     def _compute_is_paid(self):
         for record in self:
             record.is_paid = bool(record.amount_paid and record.amount_paid > 0)
+
+    @api.depends('year', 'month', 'is_paid')
+    def _compute_is_overdue(self):
+        from datetime import date
+        today = date.today()
+        for rec in self:
+            if rec.is_paid:
+                rec.is_overdue = False
+                continue
+            month_int = int(rec.month) if rec.month else 0
+            # متأخر فقط لو الشهر عدى فعلاً (مش الشهر الجاي)
+            rec.is_overdue = (
+                rec.year < today.year or
+                (rec.year == today.year and month_int <= today.month)
+            )
+
+    def _search_is_overdue(self, operator, value):
+        """يتيح استخدام is_overdue في domains رغم أنه non-stored"""
+        from datetime import date
+        today = date.today()
+        past_months = [str(m) for m in range(1, today.month + 1)]
+        future_months = [str(m) for m in range(today.month + 1, 13)]
+
+        want_overdue = (operator == '=' and value) or (operator == '!=' and not value)
+
+        if want_overdue:
+            return [
+                ('is_paid', '=', False),
+                '|',
+                ('year', '<', today.year),
+                '&', ('year', '=', today.year), ('month', 'in', past_months),
+            ]
+        else:
+            return [
+                '|',
+                ('is_paid', '=', True),
+                '|',
+                ('year', '>', today.year),
+                '&', ('year', '=', today.year), ('month', 'in', future_months or ['0']),
+            ]
 
     _sql_constraints = [
         ('unique_unit_year_month',

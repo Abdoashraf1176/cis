@@ -1,50 +1,103 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
+    <!-- ══ ROOT ════════════════════════════════════════════════════════════ -->
     <menuitem id="menu_compound_root" name="CIS" sequence="1"/>
-    <menuitem id="menu_compound_unit"
-              name="Units"
+
+    <!-- ══ المعلومات الاساسية ══════════════════════════════════════════════ -->
+    <menuitem id="menu_group_basic"
+              name="المعلومات الاساسية"
               parent="menu_compound_root"
+              sequence="10"/>
+
+    <menuitem id="menu_compound_unit"
+              name="الوحدات"
+              parent="menu_group_basic"
               action="action_compound_unit"
               sequence="1"/>
 
-    <menuitem id="menu_inherit_res_partner" name="Partner" parent="menu_compound_root" action="contacts.action_contacts"
-              sequence="10"/>
-    <menuitem id="menu_inherit_move_line" name="Invoice" parent="menu_compound_root"
-              action="account.action_move_out_invoice_type"
-              sequence="20"/>
-<!--    <menuitem id="menu_inherit_account_report_journal" name="Report Journal" parent="menu_compound_root"-->
-<!--              action="account_reports.action_account_report_ja"-->
-<!--              sequence="30"/>-->
+    <menuitem id="menu_inherit_res_partner"
+              name="السكان"
+              parent="menu_group_basic"
+              action="contacts.action_contacts"
+              sequence="2"/>
 
+    <menuitem id="menu_elevator_code"
+              name="كارتات الاسانسير"
+              parent="menu_group_basic"
+              action="action_elevator_code"
+              sequence="3"/>
+
+    <!-- ══ المحاسبة ═════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_group_accounting"
+              name="المحاسبة"
+              parent="menu_compound_root"
+              sequence="20"/>
+
+    <menuitem id="menu_inherit_move_line"
+              name="الفواتير"
+              parent="menu_group_accounting"
+              action="account.action_move_out_invoice_type"
+              sequence="1"/>
+
+    <menuitem id="menu_compound_treasury_dashboard"
+              name="لوحة الخزن"
+              parent="menu_group_accounting"
+              action="action_compound_treasury_dashboard"
+              sequence="2"/>
+
+    <menuitem id="menu_unit_collection"
+              name="جميع التحصيلات"
+              parent="menu_group_accounting"
+              action="action_unit_collection"
+              sequence="3"/>
+
+    <menuitem id="menu_unit_collection_unpaid"
+              name="المستحقات الغير مدفوعة"
+              parent="menu_group_accounting"
+              action="action_unit_collection_unpaid"
+              sequence="4"/>
+
+    <!-- ══ الاستيراد ════════════════════════════════════════════════════════ -->
+    <menuitem id="menu_group_import"
+              name="الاستيراد"
+              parent="menu_compound_root"
+              sequence="30"/>
+
+    <menuitem id="menu_unit_collection_importer"
+              name="استيراد التحصيلات"
+              parent="menu_group_import"
+              action="action_unit_collection_importer"
+              sequence="1"/>
+
+    <menuitem id="menu_elevator_card_importer"
+              name="استيراد كارتات الاسانسير"
+              parent="menu_group_import"
+              action="action_elevator_card_importer"
+              sequence="2"/>
+
+    <menuitem id="menu_treasury_importer"
+              name="استيراد فواتير الخزنة"
+              parent="menu_group_import"
+              action="action_compound_treasury_importer"
+              sequence="3"/>
+
+    <!-- ══ الإعدادات ════════════════════════════════════════════════════════ -->
     <menuitem id="menu_compound_config"
-              name="Configuration"
+              name="الإعدادات"
               parent="menu_compound_root"
               sequence="40"/>
 
     <menuitem id="menu_compound_building"
-              name="Buildings"
+              name="العمارات"
               parent="menu_compound_config"
               action="action_compound_building"
-              sequence="10"/>
+              sequence="1"/>
 
     <menuitem id="menu_compound_floor"
-              name="Floors"
+              name="الأدوار"
               parent="menu_compound_config"
               action="action_compound_floor"
-              sequence="20"/>
-
-
-    <menuitem id="menu_unit_collection_importer"
-              name="استيراد من Excel"
-              parent="menu_compound_root"
-              action="action_unit_collection_importer"
-              sequence="20"/>
-    <menuitem id="menu_unit_collection"
-              name="جميع التحصيلات"
-              parent="menu_compound_root"
-              action="action_unit_collection"
-              sequence="10"/>
-
+              sequence="2"/>
 
 </odoo>

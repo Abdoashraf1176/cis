@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_elevator_card_importer_form" model="ir.ui.view">
+        <field name="name">elevator.card.importer.form</field>
+        <field name="model">elevator.card.importer</field>
+        <field name="arch" type="xml">
+            <form string="استيراد كارتات الاسانسير من Excel">
+                <group>
+                    <group string="ملف الاستيراد">
+                        <field name="file_name" invisible="1"/>
+                        <field name="file_data" filename="file_name" required="1"
+                               widget="binary"/>
+                    </group>
+                    <group string="تعليمات">
+                        <div class="alert alert-info" style="margin:8px 0">
+                            <strong>تنسيق ملف Excel المطلوب:</strong><br/>
+                            الصف الأول يجب أن يحتوي على الأعمدة التالية بالترتيب:<br/>
+                            <code>ملاحظات | رقم الكارتة | الشقة | العمارة | الاسم | م</code><br/><br/>
+                            - التمييز يتم بـ <strong>العمارة</strong> + <strong>رقم الشقة</strong><br/>
+                            - الاسم اختياري وقد يكون غير مكتمل<br/>
+                            - الكارتات المكررة يتم تخطيها تلقائياً
+                        </div>
+                    </group>
+                </group>
+                <group invisible="not import_log">
+                    <field name="import_log" readonly="1" nolabel="1"
+                           widget="text" style="white-space: pre-wrap; font-family: monospace;"/>
+                </group>
+                <footer>
+                    <button name="action_import" string="استيراد" type="object"
+                            class="btn-primary"/>
+                    <button string="إغلاق" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_elevator_card_importer" model="ir.actions.act_window">
+        <field name="name">استيراد كارتات الاسانسير</field>
+        <field name="res_model">elevator.card.importer</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
